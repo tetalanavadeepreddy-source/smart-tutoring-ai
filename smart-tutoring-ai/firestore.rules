@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The backend uses the Admin SDK (bypasses these rules) and always filters by the verified user id.
+    // The browser never talks to Firestore directly, so clients may only READ their own documents and never write.
+    match /{collection}/{docId} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+  }
+}
